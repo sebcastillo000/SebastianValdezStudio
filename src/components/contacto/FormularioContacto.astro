@@ -87,46 +87,97 @@ import Seccion from "../ui/Seccion.astro";
         encantado de leerte.
       </p>
 
+      <!--
+        El formulario se envía a un script de Google (Apps Script) que
+        reenvía el mensaje al Gmail de Sebastián. Ver el <script> de abajo.
+      -->
       <form
+        id="formulario-contacto-web"
         class="formulario"
-        action="mailto:sebcastillo000@gmail.com"
+        action="https://script.google.com/macros/s/AKfycbzd6_YPFVAgbBsdcatbLdpcXaRSVBPPC_FKsNwfsx_DUjVqsqY0g3cWrmMTlF3av-r0/exec"
         method="POST"
-        enctype="text/plain"
       >
         <div class="campo-formulario">
           <label for="nombre">Nombre</label>
-          <input id="nombre" name="Nombre" type="text" placeholder="Tu nombre" required />
+          <input id="nombre" name="nombre" type="text" placeholder="Tu nombre" required />
         </div>
 
         <div class="campo-formulario">
           <label for="correo">Correo electrónico</label>
-          <input
-            id="correo"
-            name="Correo electrónico"
-            type="email"
-            placeholder="tu@email.com"
-            required
-          />
+          <input id="correo" name="correo" type="email" placeholder="tu@email.com" required />
         </div>
 
         <div class="campo-formulario">
           <label for="mensaje">Mensaje</label>
           <textarea
             id="mensaje"
-            name="Mensaje"
+            name="mensaje"
             rows="5"
             placeholder="Escribe tu mensaje..."
             required
           ></textarea>
         </div>
 
+        <!-- Trampa para robots de spam: las personas no ven este campo. -->
+        <div class="campo-trampa" aria-hidden="true">
+          <label for="sitio_web">No llenar</label>
+          <input id="sitio_web" name="sitio_web" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+
         <button type="submit" class="boton-enviar">
           Enviar mensaje
         </button>
+
+        <p class="estado-formulario" role="status" aria-live="polite"></p>
       </form>
     </div>
   </div>
 </Seccion>
+
+<script>
+  /*
+    Envía el formulario sin salir de la página.
+    Google Apps Script no deja leer su respuesta desde otro sitio (no-cors),
+    así que si la petición sale bien damos el mensaje por enviado.
+  */
+  const formulario = document.querySelector<HTMLFormElement>("#formulario-contacto-web");
+  const estado = formulario?.querySelector<HTMLElement>(".estado-formulario");
+  const boton = formulario?.querySelector<HTMLButtonElement>(".boton-enviar");
+
+  formulario?.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    if (!estado || !boton) return;
+
+    const datos = new FormData(formulario);
+
+    // Si el campo trampa tiene algo, es un robot: no enviamos nada.
+    if (String(datos.get("sitio_web") ?? "") !== "") return;
+    datos.delete("sitio_web");
+
+    boton.disabled = true;
+    boton.textContent = "Enviando...";
+    estado.className = "estado-formulario";
+    estado.textContent = "";
+
+    try {
+      await fetch(formulario.action, {
+        method: "POST",
+        mode: "no-cors",
+        body: new URLSearchParams(datos as unknown as Record<string, string>),
+      });
+      formulario.reset();
+      estado.classList.add("exito");
+      estado.textContent = "¡Mensaje enviado! Te responderé pronto.";
+    } catch {
+      estado.classList.add("error");
+      estado.textContent =
+        "No se pudo enviar. Revisa tu conexión o escríbeme por correo o WhatsApp.";
+    } finally {
+      boton.disabled = false;
+      boton.textContent = "Enviar mensaje";
+    }
+  });
+</script>
 
 <style>
   .contacto-contenido {
@@ -282,6 +333,38 @@ import Seccion from "../ui/Seccion.astro";
   .boton-enviar:hover {
     background: #a81736;
     transform: translateY(-3px);
+  }
+
+  .boton-enviar:disabled {
+    opacity: 0.7;
+    cursor: wait;
+    transform: none;
+  }
+
+  /* Campo trampa: fuera de la pantalla, invisible para las personas. */
+  .campo-trampa {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .estado-formulario {
+    min-height: 1.5em;
+    margin: 0;
+    font-size: 15px;
+    text-align: center;
+  }
+
+  .estado-formulario.exito {
+    color: #22683a;
+    font-weight: bold;
+  }
+
+  .estado-formulario.error {
+    color: #a81736;
+    font-weight: bold;
   }
 
   @media (max-width: 640px) {

@@ -2,7 +2,16 @@
 ---
 
 <section class="plastilina">
-  <video class="video-fondo" autoplay muted loop playsinline preload="auto">
+  <!-- poster: imagen que se ve mientras carga el video o si el celular no lo reproduce -->
+  <video
+    class="video-fondo"
+    autoplay
+    muted
+    loop
+    playsinline
+    preload="auto"
+    poster="/images/personajes.jpg"
+  >
     <source src="/videos/SUPER%20TRAILER.mp4" type="video/mp4" />
     Tu navegador no puede reproducir este video.
   </video>
@@ -13,7 +22,7 @@
     <p class="etiqueta">SEBASTIAN VALDEZ STUDIO</p>
     <h2>PLASTILINA</h2>
     <p class="frase">Ideas que cobran vida.</p>
-    <span class="detalle">PERSONAJES · CREATIVIDAD · ANIMACIÓN</span>
+    <span class="detalle">PERSONAJES, CREATIVIDAD Y ANIMACIÓN</span>
   </div>
 </section>
 
@@ -26,7 +35,8 @@
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    background: #292321;
+    /* misma imagen que el poster: se ve si el video no está */
+    background: #292321 url("/images/personajes.jpg") center / cover no-repeat;
   }
 
   .video-fondo {

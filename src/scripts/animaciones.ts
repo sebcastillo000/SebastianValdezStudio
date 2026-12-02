@@ -96,21 +96,43 @@ function iniciarAbanico(reducirMovimiento: boolean): void {
   // Mezcla dos números: progreso 0 = a, progreso 1 = b.
   const mezclar = (a: number, b: number, p: number) => a + (b - a) * p;
 
-  // Suaviza el movimiento: arranca rápido y frena al final.
+  // Computadora: arranca rápido y frena al final.
   const suavizar = (p: number) => 1 - Math.pow(1 - p, 3);
 
+  // Celular: arranca lento, acelera y frena al final, para que se vea
+  // el mazo cerrado antes de abrirse.
+  const suavizarCelular = (p: number) =>
+    p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+
   const dibujar = () => {
-    const destino = pantallaAncha.matches ? FILA : CUADRICULA;
+    const esAncha = pantallaAncha.matches;
+    const destino = esAncha ? FILA : CUADRICULA;
     const alto = window.innerHeight;
 
     escenarios.forEach((escenario) => {
-      // Progreso: 0 cuando el escenario asoma por abajo de la pantalla,
-      // 1 cuando ya se ve entero (su borde inferior llega al 85% de la pantalla).
-      // Así el efecto termina aunque la sección esté al final de la página.
       const caja = escenario.getBoundingClientRect();
-      const recorrido = caja.height + alto * 0.15;
-      const avance = (alto - caja.top) / recorrido;
-      const p = reducirMovimiento ? 1 : suavizar(Math.min(Math.max(avance, 0), 1));
+      let avance: number;
+
+      if (esAncha) {
+        // Progreso: 0 cuando el escenario asoma por abajo de la pantalla,
+        // 1 cuando ya se ve entero (su borde inferior llega al 85% de la pantalla).
+        // Así el efecto termina aunque la sección esté al final de la página.
+        const recorrido = caja.height + alto * 0.15;
+        avance = (alto - caja.top) / recorrido;
+      } else {
+        // Celular: el mazo se queda cerrado hasta que se ve entero
+        // (borde superior del escenario al 60% de la pantalla) y termina de
+        // abrirse cuando ese borde llega al 30%. Si la página se acaba antes,
+        // el final se adelanta para que el abanico siempre llegue a abrirse.
+        const scrollMaximo = document.documentElement.scrollHeight - alto;
+        const topeAlFinal = caja.top - (scrollMaximo - window.scrollY);
+        const fin = Math.max(alto * 0.3, topeAlFinal);
+        const inicio = Math.max(alto * 0.6, fin + 120);
+        avance = (inicio - caja.top) / (inicio - fin);
+      }
+
+      const limitado = Math.min(Math.max(avance, 0), 1);
+      const p = reducirMovimiento ? 1 : esAncha ? suavizar(limitado) : suavizarCelular(limitado);
 
       escenario.querySelectorAll<HTMLElement>("[data-abanico-carta]").forEach((carta, i) => {
         const inicio = APILADO[i % APILADO.length];
