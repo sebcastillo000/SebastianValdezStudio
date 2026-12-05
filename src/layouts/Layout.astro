@@ -7,7 +7,7 @@
 import "../styles/global.css";
 import Encabezado from "../components/Encabezado.astro";
 import PiePagina from "../components/PiePagina.astro";
-import { sitio } from "../datos/sitio";
+import { sitio, redes } from "../datos/sitio";
 
 interface Props {
   title: string;
@@ -19,6 +19,15 @@ const { title, description = sitio.descripcion } = Astro.props;
 // Direcciones completas (con https://) para Open Graph. Astro.site viene de astro.config.mjs.
 const urlPagina = new URL(Astro.url.pathname, Astro.site).href;
 const imagenOG = new URL("/og.jpg", Astro.site).href;
+const datosMarca = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: sitio.nombre,
+  url: Astro.site?.href,
+  logo: new URL("/android-chrome-512x512.png", Astro.site).href,
+  email: sitio.correo,
+  sameAs: redes.map((red) => red.href),
+};
 ---
 
 <!doctype html>
@@ -47,7 +56,8 @@ const imagenOG = new URL("/og.jpg", Astro.site).href;
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" href="/fonts/Roboto-Regular.ttf" as="font" type="font/ttf" crossorigin />
     <title>{title}</title>
-
+    <link rel="canonical" href={urlPagina} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(datosMarca)} />
     <!-- Activa el estado inicial de las animaciones antes de pintar la página -->
     <script is:inline>
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {

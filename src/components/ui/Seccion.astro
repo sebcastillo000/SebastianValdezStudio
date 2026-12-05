@@ -13,9 +13,11 @@ interface Props {
   id?: string;
   etiqueta?: string; // texto pequeño sobre el título (número o categoría)
   titulo?: string;
+  principal?: boolean; // true = el título es el h1 de la página
 }
 
-const { id, etiqueta, titulo } = Astro.props;
+const { id, etiqueta, titulo, principal = false } = Astro.props;
+const Titulo = principal ? "h1" : "h2";
 ---
 
 <section id={id} class="border-b-3 border-tinta">
@@ -24,9 +26,9 @@ const { id, etiqueta, titulo } = Astro.props;
       <p class="font-mono text-xs tracking-widest text-gris-600 uppercase">{etiqueta}</p>
     )}
     {titulo && (
-      <h2 class="mt-2 text-3xl font-bold tracking-tight md:text-5xl" data-revelar>
+      <Titulo class="mt-2 text-3xl font-bold tracking-tight md:text-5xl" data-revelar>
         {titulo}
-      </h2>
+      </Titulo>
     )}
     <div class:list={[titulo && "mt-10"]}>
       <slot />

@@ -1,0 +1,23 @@
+---
+/*
+  Página 404: se muestra cuando alguien abre una dirección que no existe.
+*/
+import Layout from "../layouts/Layout.astro";
+import Contenedor from "../components/ui/Contenedor.astro";
+import Boton from "../components/ui/Boton.astro";
+---
+
+<Layout title="Página no encontrada · Sebastián Valdez Studio">
+  <section class="py-24 md:py-32">
+    <Contenedor>
+      <p class="text-sm tracking-widest text-texto-suave uppercase">Error 404</p>
+      <h1 class="mt-4 text-5xl md:text-7xl">Esta página no existe</h1>
+      <p class="mt-6 max-w-xl text-lg text-texto-suave">
+        La dirección está mal escrita o la página ya no está.
+      </p>
+      <div class="mt-10">
+        <Boton href="/">Volver al inicio</Boton>
+      </div>
+    </Contenedor>
+  </section>
+</Layout>
